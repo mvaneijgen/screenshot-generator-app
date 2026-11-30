@@ -1,43 +1,61 @@
 <template>
-  <section class="run-sizes" aria-labelledby="run-title">
+  <section class="run-sizes" aria-labelledby="sizes-title">
     <header class="run-head">
-      <div><h2 id="run-title">Current run</h2><span class="size-count">{{ devices.length }} {{ devices.length === 1 ? 'size' : 'sizes' }}</span></div>
-      <button ref="addButton" type="button" class="add-size" @click="addCustom"><span aria-hidden="true">+</span> Add custom size</button>
+      <div>
+        <h1 id="sizes-title">Screen sizes</h1>
+        <p class="run-summary" aria-live="polite">
+          {{ devices.length }} selected<span v-if="saved.length"> · {{ saved.length }} saved as defaults</span><span v-if="!valid"> · Check dimensions</span>
+        </p>
+      </div>
+      <div class="head-actions">
+        <button id="edit-run" type="button" :aria-expanded="open" aria-controls="run-editor" @click="toggleEditor">
+          Edit run <span class="caret" aria-hidden="true"></span>
+        </button>
+        <button id="add-custom-size" ref="addButton" type="button" @click="addCustom"><span aria-hidden="true">+</span> Add custom size</button>
+      </div>
     </header>
 
-    <table v-if="devices.length" class="size-table">
-      <caption class="sr-only">Editable screen sizes for this run</caption>
-      <thead><tr>
-        <th scope="col">Device</th>
-        <th v-for="dimension in dimensions" :key="dimension" scope="col" class="dimension-head">{{ dimension }} <span>(px)</span></th>
-        <th scope="col" class="remove-head"><span class="sr-only">Remove</span></th>
-      </tr></thead>
-      <tbody ref="tableBody">
-        <tr v-for="device in devices" :key="device.deviceName" class="run-size">
-          <th scope="row">{{ device.deviceName }}</th>
-          <td v-for="dimension in dimensions" :key="dimension">
-            <input
-              type="number" min="1" max="8192" step="1" required
-              :aria-label="dimension + ' for ' + device.deviceName"
-              :value="device[dimension.toLowerCase()]"
-              @input="setDimension(device, dimension, $event.target)"
-            >
-          </td>
-          <td><button type="button" class="remove" :aria-label="'Remove ' + device.deviceName" :title="'Remove ' + device.deviceName" @click="removeDevice(device)">×</button></td>
-        </tr>
-      </tbody>
-    </table>
-    <p v-else class="empty-run">Choose a device preset below or add a custom size.</p>
-    <p v-if="!valid" class="error" role="alert">Enter whole numbers from 1 to 8192 px for each dimension.</p>
+    <div v-show="open" id="run-editor" class="editor" role="region" aria-label="Edit current run">
+      <table v-if="devices.length" class="size-table">
+        <caption class="sr-only">Editable screen sizes for this run</caption>
+        <thead><tr>
+          <th scope="col">Device</th>
+          <th v-for="dimension in dimensions" :key="dimension" scope="col" class="dimension-head">{{ dimension }} <span>(px)</span></th>
+          <th scope="col" class="remove-head"><span class="sr-only">Remove</span></th>
+        </tr></thead>
+        <tbody ref="tableBody">
+          <tr v-for="device in devices" :key="device.deviceName" class="run-size">
+            <th scope="row">{{ device.deviceName }}</th>
+            <td v-for="dimension in dimensions" :key="dimension">
+              <input
+                type="number" min="1" max="8192" step="1" required
+                :aria-label="dimension + ' for ' + device.deviceName"
+                :value="device[dimension.toLowerCase()]"
+                @input="setDimension(device, dimension, $event.target)"
+              >
+            </td>
+            <td><button type="button" class="remove" :aria-label="'Remove ' + device.deviceName" :title="'Remove ' + device.deviceName" @click="removeDevice(device)">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else class="empty-run">Choose a preset below or add a custom size.</p>
+      <p v-if="!valid" class="error" role="alert">Enter whole numbers from 1 to 8192 px for each dimension.</p>
 
-    <footer class="run-tools">
-      <button type="button" class="utility" :disabled="busy || !devices.length || !valid || matchesDefaults" @click="performAction('save')">Save as defaults</button>
-      <button v-if="saved.length" type="button" class="utility" :disabled="busy || matchesDefaults" @click="performAction('use')">Use saved defaults</button>
-      <button v-if="devices.length" type="button" class="clear" @click="performAction('clear')">Clear run</button>
-    </footer>
+      <footer class="run-tools">
+        <button type="button" class="utility" :disabled="busy || !devices.length || !valid || matchesDefaults" @click="performAction('save')">Save as defaults</button>
+        <button v-if="saved.length" type="button" class="utility" :disabled="busy || matchesDefaults" @click="performAction('use')">Use saved defaults</button>
+        <button v-if="saved.length" ref="resetButton" type="button" class="utility" @click="confirmReset">Restore factory defaults</button>
+        <button v-if="devices.length" type="button" class="clear" @click="performAction('clear')">Clear run</button>
+      </footer>
 
-    <p v-if="message" class="notice" role="status">{{ message }}</p>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <div v-if="askReset" class="reset-confirm" role="group" aria-label="Confirm factory reset">
+        <p>Remove saved sizes and restore the factory preset dimensions?</p>
+        <button ref="cancelButton" class="utility" type="button" @click="cancelReset">Cancel</button>
+        <button class="utility" type="button" :disabled="busy" @click="resetDefaults">Restore factory defaults</button>
+      </div>
+      <p v-if="message" class="notice" role="status">{{ message }}</p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+    </div>
   </section>
 </template>
 
@@ -54,6 +72,10 @@ const matchesDefaults = computed(() => saved.value.length > 0 && devices.value.l
   devices.value.every((device, i) => ['deviceName', 'width', 'height'].every(key => device[key] === saved.value[i][key])))
 const tableBody = ref(null)
 const addButton = ref(null)
+const open = ref(false)
+const askReset = ref(false)
+const resetButton = ref(null)
+const cancelButton = ref(null)
 const busy = ref(false)
 const message = ref('')
 const error = ref('')
@@ -63,7 +85,39 @@ watch(devices, () => {
   error.value = ''
 }, { deep: true, flush: 'sync' })
 
+function toggleEditor() {
+  open.value = !open.value
+  askReset.value = false
+}
+
+async function confirmReset() {
+  askReset.value = true
+  await nextTick()
+  cancelButton.value?.focus()
+}
+
+async function cancelReset() {
+  askReset.value = false
+  await nextTick()
+  resetButton.value?.focus()
+}
+
+async function resetDefaults() {
+  try {
+    await store.dispatch('RESET_SIZE_DEFAULTS')
+    askReset.value = false
+    error.value = ''
+    message.value = 'Factory defaults restored. Current run kept.'
+    await nextTick()
+    addButton.value?.focus()
+  } catch (cause) {
+    error.value = cause.message || 'Could not restore factory defaults.'
+  }
+}
+
 async function addCustom() {
+  open.value = true
+  askReset.value = false
   store.commit('ADD_CUSTOM_SIZE')
   await nextTick()
   const input = tableBody.value?.lastElementChild?.querySelector('input')
@@ -111,18 +165,23 @@ async function performAction(action) {
 </script>
 
 <style scoped>
-.run-sizes { padding: 19px 21px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-.run-head, .run-head > div, .run-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.run-head { justify-content: space-between; gap: 12px; }
-.run-head h2 { margin: 0; color: var(--text); font-size: 21px; line-height: 1.2; letter-spacing: -.02em; }
-.size-count { font-size: 13px; color: var(--muted); }
-.run-sizes button { width: auto; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; }
-.run-sizes button:disabled { opacity: .48; cursor: default; }
-.run-sizes button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.add-size, .utility { border: 1px solid var(--line); border-radius: 5px; padding: 6px 11px; color: var(--text); background: var(--field); }
-.add-size { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); }
-.add-size span { font-size: 19px; line-height: .9; }
-.add-size:hover, .utility:hover:enabled { border-color: var(--muted); }
+.run-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+h1 { font-size: clamp(25px, 2.5vw, 36px); letter-spacing: -.04em; line-height: 1.05; font-weight: 900; }
+.run-summary { margin-top: 3px; color: var(--muted); font-size: 14px; }
+.head-actions, .run-tools, .reset-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.head-actions button, .utility, .clear {
+  background: var(--panel); color: var(--text); font: inherit; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer;
+}
+.head-actions button { min-height: 36px; }
+.utility:disabled { color: var(--muted); opacity: .6; cursor: default; }
+.head-actions button:hover, .utility:enabled:hover, .clear:hover { border-color: var(--accent); }
+#add-custom-size { color: var(--accent); }
+.caret { display: inline-block; vertical-align: .18em; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-left: 5px; }
+[aria-expanded="true"] .caret { transform: rotate(225deg); vertical-align: 0; }
+.editor { margin-top: 12px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.reset-confirm { margin-top: 12px; font-size: 14px; }
+.reset-confirm p { flex-basis: 100%; }
 .size-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 15px; text-align: left; }
 .size-table thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
 .dimension-head { width: 19%; }
@@ -143,7 +202,6 @@ async function performAction(action) {
 .error { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 600px) {
-  .run-sizes { padding: 15px; }
   .dimension-head { width: 22%; }
   .size-table input { padding: 5px 3px; }
 }

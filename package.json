@@ -1,6 +1,6 @@
 {
   "name": "screenshots-generator",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "private": true,
   "description": "Capture the pages in a sitemap at selected screen sizes.",
   "author": "Mitchel van Eijgen",
