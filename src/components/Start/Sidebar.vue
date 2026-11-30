@@ -1,128 +1,121 @@
 <template>
-  <aside>
-    <div id="logo">
-      <span>Screenshot</span>
-      <span>Generator</span>
+  <aside class="run-sidebar" aria-label="Capture configuration">
+    <header class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M12 5H6a1 1 0 0 0-1 1v6m15-7h6a1 1 0 0 1 1 1v6M5 20v6a1 1 0 0 0 1 1h6m15-7v6a1 1 0 0 1-1 1h-6" />
+        <rect x="11" y="11" width="10" height="10" rx="2" />
+      </svg>
+      <span class="brand-name">Screenshot <strong>Generator</strong></span>
+    </header>
+
+    <div class="configuration-scroll">
+      <fieldset :disabled="generating" aria-label="Run settings">
+        <Sitemap />
+        <LimitAmount />
+        <FileStorage />
+        <AdvancedSidebar />
+      </fieldset>
     </div>
-    <!-- <div class="tabs">
-      <button @click="toggleAdvanced">Advanced</button>
-    </div> -->
-    <fieldset :disabled="getGenerating">
-      <Sitemap />
-      <FileStorage />
+
+    <footer class="run-footer">
       <SidebarResult />
       <Generate />
-    </fieldset>
-    <div class="tabs">
-      <button @click="toggleAdvanced" :disabled="getGenerating" :class="{active: getState}">Advanced</button>
-    </div>
+    </footer>
   </aside>
 </template>
 
 <script>
-import Sitemap from "@/components/Start/Sitemap.vue";
-import Generate from "@/components/Start/Generate.vue";
-import FileStorage from "@/components/Start/FileStorage.vue";
-import SidebarResult from "@/components/Start/SidebarResult.vue";
+import Sitemap from './Sitemap.vue';
+import LimitAmount from './Advanced/LimitAmount.vue';
+import FileStorage from './FileStorage.vue';
+import AdvancedSidebar from './Advanced/Sidebar.vue';
+import SidebarResult from './SidebarResult.vue';
+import Generate from './Generate.vue';
 
 export default {
-  components: {
-    Sitemap,
-    Generate,
-    FileStorage,
-    SidebarResult,
-  },
-  data() {
-    return {
-      key: "advanced",
-    };
-  },
+  components: { Sitemap, LimitAmount, FileStorage, AdvancedSidebar, SidebarResult, Generate },
   computed: {
-    getGenerating() {
-      return this.$store.getters.getState("generating");
-    },
-    getState() {
-      return this.$store.getters.getState(this.key);
-    },
-  },
-  methods: {
-    toggleAdvanced() {
-      this.$store.commit("SET_STATE", {
-        key: this.key,
-        value: !this.getState,
-      });
-    },
+    generating() { return this.$store.state.generating; },
   },
 };
 </script>
-<style lang="scss" scoped>
-@import "@/assets/scss/_variables.scss";
-aside {
-  position: relative;
 
-}
-.tabs {
-  position: absolute;
-  top: 50px;
-  right: -30px;
-  @include media-breakpoint-up(lg) {
-    top: 50px;
-    right: 35px;
-    // right: 15px;
-    transform-origin: top right;
-  }
-  transform: rotate(-90deg);
-  z-index: 1100;
+<style scoped>
+.run-sidebar {
+  position: sticky;
+  top: 0;
   display: flex;
-  flex-direction: row-reverse;
-
-  button {
-    background-color: $brand-one;
-    color: $brand-light;
-    width: auto;
-    padding: 10px;
-    font-size: 16px;
-    height: 35px;
-    &.active,
-    &:hover {
-      transform: scale(1);
-      background-color: $brand-dark-lighten;
-      color: $brand-three;
-    }
-  }
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--panel);
+  color: var(--text);
+  border-right: 1px solid var(--line);
 }
-#logo {
+.brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 11px;
+  padding: 44px 22px 21px;
+  border-bottom: 1px solid var(--line);
   -webkit-app-region: drag;
-  margin-bottom: 40px;
-  span {
-    font-size: 60px;
-    color: $brand-three;
-    line-height: 1em;
-    font-weight: 900;
-
-    &:last-of-type {
-      color: $brand-light;
-      font-size: 20px;
-      // font-weight: 400;
-      text-transform: uppercase;
-      background-color: $brand-one;
-      z-index: 900;
-      position: relative;
-      display: inline-block;
-      padding: 5px 10px;
-      text-align: right;
-      transform: translateY(-0.7em);
-      margin-left: 10px;
-    }
-  }
+  user-select: none;
+}
+.brand-mark {
+  flex: 0 0 37px;
+  width: 37px;
+  height: 37px;
+  padding: 4px;
+  border-radius: 9px;
+  color: var(--panel);
+  background: var(--accent);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.brand-name {
+  display: grid;
+  gap: 2px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.brand-name strong {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.configuration-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 fieldset {
+  display: grid;
+  gap: 22px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 22px;
   border: 0;
-  padding: 0;
-  width: 100%;
 }
-[disabled="disabled"] {
-  color: rgba($brand-light, 0.3);
-  cursor: not-allowed;
+.run-footer {
+  display: grid;
+  flex: none;
+  gap: 12px;
+  padding: 16px 22px 20px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 740px) {
+  .run-sidebar { position: static; height: auto; border-right: 0; }
+  .brand { padding-top: 42px; }
+  .configuration-scroll { overflow: visible; }
+  .run-footer { border-bottom: 1px solid var(--line); }
 }
 </style>
