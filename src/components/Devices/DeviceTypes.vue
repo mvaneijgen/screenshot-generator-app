@@ -1,38 +1,21 @@
 <template>
-  <ul id="device-list">
+  <ul class="device-grid">
     <DeviceSingle v-for="item in type" :key="item.deviceName" :item="item" />
   </ul>
 </template>
 
-<script>
-import DeviceSingle from "./DeviceSingle.vue";
-
-export default {
-  props: ["type"],
-  name: "DeviceTypes",
-  components: {
-    DeviceSingle,
-  },
-};
+<script setup>
+import DeviceSingle from './DeviceSingle.vue'
+defineProps({ type: { type: Array, required: true } })
 </script>
-<style lang="scss" scoped>
-@import "@/assets/scss/_variables.scss";
 
-$base-margin: 15px;
-ul {
-  list-style: none;
+<style scoped>
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
   padding: 0;
   margin: 0;
-}
-#device-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  @include media-breakpoint-up(lg) {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  }
-  grid-column-gap: $base-margin * 2;
-  grid-row-gap: $base-margin * 2;
-  padding: $base-margin * 2;
-  // margin-bottom: $base-margin * 2;
+  list-style: none;
 }
 </style>

@@ -6,9 +6,11 @@ Capture every page in a sitemap as a full-page JPEG at one or more screen sizes.
 
 ## Capture a site
 
-1. Open the app and enter a sitemap URL. The app reads XML URL sets, nested sitemap indexes, gzip files and plain-text URL lists. The page count appears when loading finishes.
-2. Choose a save destination. Select device presets, then adjust their width and height under **Screen sizes for this run**. Use **Add custom size** for another viewport. Removing and reselecting a preset restores its original dimensions.
-3. Click **Generate**. By default the app captures one example per repeated page type at each screen size. Open **Advanced → Pages per type** to choose 1, 2, 3, 5, or **All**. The preview shows how many sitemap pages the run will capture.
+1. Enter a sitemap URL. The app reads XML URL sets, nested sitemap indexes, gzip files and plain-text URL lists.
+2. Choose **Pages per type** in the sidebar. The default takes one example per repeated type. The sidebar shows the selected page count and the total number of screenshots across your screen sizes.
+3. Select device presets or add a custom size. Edit the selected widths and heights for this run, choose a save destination, then click **Generate**.
+
+To reuse a setup, choose **Save as defaults** after selecting and sizing your screens. The app stores this selection on this device and loads it on launch. **Use saved defaults** restores it after a one-off edit. Under **Device presets → Saved defaults**, **Restore factory defaults** clears the saved selection and returns the catalog to its built-in dimensions. The current run keeps its sizes.
 
 The app reads post types from recognizable WordPress sitemap filenames. It keeps ordinary WordPress pages and listing URLs such as `/members/`, then selects the first detail URL in sitemap order for each type. For other sitemaps, it groups similar URL paths, such as `/members/21823/` and `/members/12193/`, and keeps standalone top-level pages. **Capture percentage** reduces that selection further for a quick test. Choose **All** and **100%** to capture the full sitemap.
 
@@ -44,7 +46,7 @@ To include the Chrome capture regression in the tests on macOS, run:
 SCREENSHOT_TEST_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm test
 ```
 
-[![Screenshot Generator App Preview](https://i.imgur.com/pTSFKqk.png)](https://github.com/mvaneijgen/screenshot-generator-app)
+![Screenshot Generator with two editable screen sizes and page sampling for Vaco](_design/app-preview.png)
 
 Device icons by [Streamline Icons](https://streamlineicons.com).
 

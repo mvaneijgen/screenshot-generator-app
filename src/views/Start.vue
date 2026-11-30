@@ -1,55 +1,20 @@
 <template>
-  <div>
-    <section>
-
-      <transition name="slide" appear>
-        <Sidebar />
-      </transition>
-      <transition name="slide" appear>
-        <AdvancedSidebar v-if="getState" />
-      </transition>
-    </section>
-    <main>
-      <Progress v-if="getGenerating" />
-      <Devices v-if="!getGenerating" />
+  <div class="app-shell">
+    <Sidebar />
+    <main class="workspace">
+      <Progress v-if="$store.state.generating" />
+      <Devices v-else />
     </main>
   </div>
 </template>
 
 <script>
 import Sidebar from "@/components/Start/Sidebar.vue";
-import AdvancedSidebar from "@/components/Start/Advanced/Sidebar.vue";
 import Devices from "@/components/Devices/Devices.vue";
 import Progress from "@/components/Main/Progress.vue";
 
-
-
 export default {
-  name: "Start",
-  components: {
-    Sidebar,
-    AdvancedSidebar,
-    Devices,
-    Progress,
-  },
-  data() {
-    return {
-      key: "advanced",
-    };
-  },
-  computed: {
-    getGenerating() {
-      return this.$store.getters.getState("generating");
-    },
-    getState: {
-      get() {
-        return this.$store.getters.getState(this.key);
-      },
-      set(val) {
-        return val;
-      },
-    },
-  },
+  components: { Sidebar, Devices, Progress },
   async mounted() {
     const { directory, chromePath } = await window.screenshotApp.defaults();
     this.$store.commit("SET_PATH", directory);
@@ -58,325 +23,65 @@ export default {
 };
 </script>
 
-<style lang="scss">
-
-@import "@/assets/scss/_variables.scss";
-* {
-  box-sizing: border-box;
-}
-::-moz-selection {
-  background: $brand-three;
-}
-::selection {
-  background: $brand-three;
-}
-body {
-  background-color: $brand-dark-lighten;
-  margin: 0;
-  font-family: $font-base;
-  color: $brand-light;
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #172238;
+  --panel: #101b30;
+  --field: #152239;
+  --line: #34435e;
+  --text: #f3f5fa;
+  --muted: #b3bfd2;
+  --accent: #ff795e;
+  --primary: var(--accent);
+  --focus: #9ee6ea;
+  font-family: "Source Sans Pro", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-size: 16px;
-  @include media-breakpoint-up(md) {
-    font-size: 18px;
-  }
-  @include media-breakpoint-up(lg) {
-    font-size: 22px;
-  }
 }
-.alloy-cards {
-  font-size: 16px;
-  @include media-breakpoint-up(lg) {
-    font-size: 18px;
-  }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button, a, input, select, textarea, summary { -webkit-app-region: no-drag; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+::selection { color: var(--panel); background: #b7edf0; }
+h1, h2, h3, h4, p { margin: 0; }
+.app-shell {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  height: 100dvh;
 }
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: $font-header;
-  line-height: 1.4em;
+.workspace {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
 }
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p {
-  margin-top: 0;
-  margin-bottom: $base-margin;
-}
-p {
-  line-height: 1.7em;
-}
-h1 {
-  font-size: 34px;
-
-  @include media-breakpoint-up(lg) {
-    font-size: 52px;
-  }
-  text-align: center;
-}
-h2 {
-  font-size: 24px;
-
-  @include media-breakpoint-up(lg) {
-    font-size: 34px;
-  }
-  margin-bottom: $base-margin;
-  @include media-breakpoint-up(lg) {
-    margin-bottom: $base-margin * 3;
-  }
-}
-h3 {
-  font-size: 22px;
-}
-h4 {
-  font-size: 20px;
-
-  @include media-breakpoint-up(lg) {
-    font-size: 24px;
-  }
-}
-.alloy-title--large {
-  font-size: 85px;
-  transform: translateY(30px);
-  line-height: 1em;
-  text-align: center;
-  text-transform: lowercase;
-  @include media-breakpoint-up(lg) {
-    font-size: 185px;
-    transform: translateY(60px);
-  }
-}
-.alloy-intro {
-  font-size: 20px;
-
-  @include media-breakpoint-up(lg) {
-    font-size: 24px;
-  }
-}
-.intro {
-  .alloy-title {
-    font-weight: 400;
-  }
-  a {
-    text-decoration: none;
-  }
-}
-footer,
-header {
-  h1,
-  h2 {
-  }
-  h1 {
-  }
-  h2 {
-  }
-}
-.centered {
-  text-align: center;
-}
-
-h1 {
-}
-h2 {
-}
-h3 {
-}
-h4 {
-}
-h5 {
-}
-h6 {
-}
-p {
-}
-a {
-  color: $brand-light;
-}
-
-[type="button"],
-[type="submit"],
-button,
-.btn {
-  padding: $base-margin;
-  border-color: $brand-one;
-  background-color: $brand-one;
-  color: $brand-light;
-  font-weight: 600;
-  font-size: 24px;
-  transition: transform;
-  transition-duration: 300ms;
-  transition-timing-function: ease;
+.input { display: grid; gap: 6px; min-width: 0; }
+.input label { font-weight: 600; }
+.input :is(input:not([type="range"]), textarea, select) {
   width: 100%;
-  border: 0;
-  cursor: pointer;
-  &:hover {
-    transform: scale(1.05);
-  }
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
 }
-textarea,
-select,
-input {
-  width: 100%;
-  padding: 7px 0 7px 10px;
-  font-size: 16px;
-  line-height: 1em;
+.input :is(input, textarea)::placeholder { color: #9eaac0; }
+.input textarea { resize: vertical; }
+.input input[type="range"] { width: 100%; margin: 5px 0; accent-color: var(--accent); cursor: pointer; }
+.input [aria-invalid="true"] { border-color: #ff9c89; }
+.description { font-size: 14px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+@media (min-width: 741px) and (max-width: 1050px) {
+  .app-shell { grid-template-columns: 300px minmax(0, 1fr); }
 }
-[type="range"] {
-  padding: 0;
-}
-[type="button"],
-[type="submit"],
-button,
-.btn {
-  padding: $base-margin;
-  border-color: $brand-one;
-  background-color: $brand-one;
-  color: $brand-light;
-  font-weight: 600;
-  font-size: 24px;
-  transition: transform;
-  transition-duration: 300ms;
-  transition-timing-function: ease;
-  &:hover {
-    transform: scale(1.05);
-  }
-}
-.btn-small {
-  font-size: 16px;
-  padding: 5px;
-}
-.btn-none {
-  background-color: transparent;
-  padding: 0;
-  display: inline;
-  font-size: inherit;
-  color: inherit;
-  width: auto;
-  font-weight: 400;
-  text-decoration: underline;
-}
-.input {
-  margin-bottom: $base-margin * 2;
-  label {
-    font-size: 34px;
-    font-weight: 900;
-    color: $brand-three;
-    margin-bottom: -0.35em;
-  }
-  input,
-  label {
-    display: block;
-  }
-  input {
-    position: relative;
-    z-index: 900;
-    margin-bottom: 10px;
-    border: 2px solid;
-    border-color: $brand-three;
-    &:focus {
-      outline: none;
-      border-color: $brand-one;
-    }
-  }
-}
-.description {
-  font-size: 16px;
-  width: 100%;
-  color: $brand-three;
-}
-.content {
-  width: 100%;
-}
-$offset: 400px;
-aside {
-  padding: 40px;
-  background-color: $brand-dark;
-  color: #fff;
-  z-index: 1000;
-}
-aside {
-  width: 100%;
-  @include media-breakpoint-up(lg) {
-    width: $offset;
-  }
-  overflow-y: auto;
-  overflow-x: hidden;
-  height: 100%;
-}
-main {
-  @include media-breakpoint-up(lg) {
-    margin-left: $offset;
-  }
-}
-section {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-  align-items: flex-start;
-  z-index: 1000;
-  @include media-breakpoint-down(sm) {
-    flex-direction: column;
-  }
-  @include media-breakpoint-up(lg) {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-  }
-}
-
-.custom-leave-from,
-.custom-leave-to {
-  // opacity: 0;
-  transform: scale(0);
-}
-/* Item NOT in view starts in this postion */
-.custom-enter-from {
-  // opacity: 0;
-  transform: scale(0);
-}
-/* Item NOT goes to this postion */
-.custom-enter-to {
-  // opacity: 1;
-  transform: scale(1);
-}
-/* Properties active during the whole duration */
-.custom-enter-active,
-.custom-leave-active {
-  transition: transform, opacity;
-  transition-duration: 600ms;
-  transition-timing-function: ease;
-  // transition-delay: 300ms;
-}
-
-.slide-leave-from,
-.slide-leave-to {
-  // opacity: 0;
-  transform: translateX(-100%);
-}
-/* Item NOT in view starts in this postion */
-.slide-enter-from {
-  // opacity: 0;
-  transform: translateX(-100%);
-}
-/* Item NOT goes to this postion */
-.slide-enter-to {
-  // opacity: 1;
-  transform: translateX(0);
-}
-/* Properties active during the whole duration */
-.slide-enter-active,
-.slide-leave-active {
-  transition: transform, opacity;
-  transition-duration: 300ms;
-  transition-timing-function: ease;
-  // transition-delay: 300ms;
+@media (max-width: 740px) {
+  .app-shell { display: block; height: auto; min-height: 100dvh; }
+  .workspace { overflow: visible; scrollbar-gutter: auto; }
 }
 </style>

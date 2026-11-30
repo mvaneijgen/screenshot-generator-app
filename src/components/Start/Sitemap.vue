@@ -5,7 +5,7 @@
       <input id="url" type="url" :value="getURL" placeholder="https://example.com/sitemap.xml"
              aria-describedby="sitemap-status" :aria-invalid="Boolean(error)"
              @input="scheduleLoad($event.target.value)" @keydown.enter.prevent="scheduleLoad(getURL, 0)">
-      <div id="sitemap-status" class="description" aria-live="polite">{{ error || status }}</div>
+      <div id="sitemap-status" class="description" :class="{ error: error }" aria-live="polite">{{ error || status }}</div>
     </div>
   </div>
 </template>
@@ -58,3 +58,8 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+#sitemap-status:empty { display: none; }
+#sitemap-status.error { color: #ffb09e; }
+</style>

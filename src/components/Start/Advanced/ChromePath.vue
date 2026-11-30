@@ -1,10 +1,8 @@
 <template>
-  <div class="content">
-    <div class="input">
-      <label for="filePath">Path to Chrome</label>
-      <input id="filePath" ref="input" :value="getPathChrome" @input="updatePathChrome">
-      <div class=" description">You must have Google Chrome installed. To find your "Executable Path", launch Chrome and browse to "<strong>chrome://version/</strong>", copy and past the path here.</div>
-    </div>
+  <div class="input">
+    <label for="filePath">Chrome executable</label>
+    <input id="filePath" :value="getPathChrome" @input="updatePathChrome" aria-describedby="chrome-help">
+    <p id="chrome-help" class="description">Find the executable path at <strong>chrome://version</strong>.</p>
   </div>
 </template>
 
@@ -22,12 +20,3 @@ export default {
   },
 };
 </script>
-
-<style lang="scss">
-// @import "@/assets/scss/_variables.scss";
-
-// input:disabled {
-//   background-color: $brand-dark-lighten;
-//   color: $brand-three;
-// }
-</style>

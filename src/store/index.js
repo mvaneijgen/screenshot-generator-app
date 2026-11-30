@@ -1,9 +1,16 @@
 import { createStore } from 'vuex'
 import { groupPages, selectPages } from './page-selection.js'
 
+import { customSize, loadSizeDefaults, persistSizeDefaults, validSize } from './size-defaults.js'
+
+function withSavedDimensions(state, device) {
+  return state.savedSizes.find(saved => saved.deviceName === device.deviceName) ?? device
+}
+
 export default createStore({
   state: {
     selectedDevices: [],
+    savedSizes: [],
     //------------------------------------------------------//
     // 📱 Phones
     //------------------------------------------------------//
@@ -307,6 +314,22 @@ export default createStore({
     advanced: false,
   },
   actions: {
+    LOAD_SIZE_DEFAULTS({ state, commit }) {
+      const presets = [...state.phones, ...state.computers, ...state.tablets, ...state.laptops, ...state.desktops]
+      commit('SET_SAVED_SIZES', loadSizeDefaults(presets))
+      commit('USE_SIZE_DEFAULTS')
+    },
+    async SAVE_SIZE_DEFAULTS({ state, getters, commit }) {
+      if (!state.selectedDevices.length || !getters.getRunSizesValid) {
+        throw new Error('Select at least one valid screen size to save.')
+      }
+      persistSizeDefaults(state.selectedDevices)
+      commit('SET_SAVED_SIZES', state.selectedDevices)
+    },
+    async RESET_SIZE_DEFAULTS({ commit }) {
+      persistSizeDefaults([])
+      commit('SET_SAVED_SIZES', [])
+    },
     RESET_SELECTED_DEVICES({ commit }) {
       commit('RESET_SELECTED_DEVICES');
     },
@@ -339,6 +362,12 @@ export default createStore({
     },
   },
   mutations: {
+    SET_SAVED_SIZES(state, devices) {
+      state.savedSizes = devices.map(device => ({ ...device }))
+    },
+    USE_SIZE_DEFAULTS(state) {
+      state.selectedDevices = state.savedSizes.map(device => ({ ...device }))
+    },
     SET_STATE(state, payload) {
       state[payload['key']] = payload['value'];
     },
@@ -347,24 +376,16 @@ export default createStore({
     },
     ADD_SELECTED_DEVICES(state, device) {
       if (!state.selectedDevices.some(item => item.deviceName === device.deviceName)) {
-        state.selectedDevices.push({ ...device });
+        state.selectedDevices.push({ ...withSavedDimensions(state, device) });
       }
     },
     ADD_CUSTOM_SIZE(state) {
       let number = 1;
-      while (state.selectedDevices.some(item => item.deviceName === `Custom ${number}`)) {
+      const names = new Set([...state.selectedDevices, ...state.savedSizes].map(device => device.deviceName));
+      while (names.has(`Custom ${number}`)) {
         number++;
       }
-      state.selectedDevices.push({
-        deviceName: `Custom ${number}`,
-        width: 1440,
-        height: 900,
-        deviceScaleFactor: 1,
-        touch: false,
-        mobile: false,
-        userAgent: "",
-        type: "desktop",
-      });
+      state.selectedDevices.push(customSize(`Custom ${number}`));
     },
     SET_RUN_SIZE(state, { deviceName, dimension, value }) {
       const device = state.selectedDevices.find(item => item.deviceName === deviceName);
@@ -400,12 +421,10 @@ export default createStore({
       return [].concat(state.phones, state.tablets, state.laptops, state.desktops);
     },
     getTypeDevices: state => type => {
-      return state[type];
+      return state[type].map(device => withSavedDimensions(state, device));
     },
     getRunSizesValid: state => {
-      return state.selectedDevices.every(({ width, height }) =>
-        [width, height].every(value => Number.isInteger(value) && value >= 1 && value <= 8192)
-      );
+      return state.selectedDevices.every(validSize);
     },
     getSelectedDevices: state => {
       return state.selectedDevices;

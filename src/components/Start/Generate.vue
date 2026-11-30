@@ -1,5 +1,5 @@
 <template>
-  <button type="button" :disabled="!ready" @click="generate">Generate</button>
+  <button class="generate" type="button" :disabled="!ready" @click="generate">Generate</button>
 </template>
 
 <script>
@@ -23,7 +23,10 @@ export default {
         customCSS: state.customCSS,
         quality: Number(state.quality),
       };
-      const run = { total: options.urls.length * options.devices.length, count: 0, device: "", recent: [], done: false, error: "" };
+      const run = {
+        pages: options.urls.length, sizes: options.devices.length, directory: options.directory,
+        total: options.urls.length * options.devices.length, count: 0, device: "", recent: [], done: false, error: "",
+      };
       const update = changes => {
         Object.assign(run, changes);
         commit("SET_STATE", { key: "run", value: { ...run } });
@@ -48,15 +51,17 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-@import "@/assets/scss/_variables.scss";
-
-button:disabled {
-  background-color: $brand-dark-lighten;
-  color: rgba($brand-light, 0.3);
-  cursor: not-allowed;
-  &:hover {
-    transform: scale(1);
-  }
+<style scoped>
+.generate {
+  width: 100%;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 7px;
+  color: #1c1421;
+  background: var(--primary);
+  font-weight: 900;
+  font-size: 17px;
 }
+.generate:hover:enabled { background: #ff937d; }
+.generate:disabled { color: #afbad1; background: #2d3c56; }
 </style>
