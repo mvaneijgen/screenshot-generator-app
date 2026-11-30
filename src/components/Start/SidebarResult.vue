@@ -1,30 +1,30 @@
 <template>
   <div>
     <transition name="custom" mode="out-in">
-      <div id="resutls" v-if="getSitemap.length < 1 && !getLoading" key="noSitemap">
-        <p>First step</p>
-        <h3>Add the url to your sitemap</h3>
-      </div>
-      <div id="resutls" v-else-if="getPath == ''">
-        <p>Next step</p>
-        <h3>Select the path of where you want the screenshots to be saved</h3>
-      </div>
-      <div id="resutls" v-else-if="getSelectedDevices.length < 1" key="noDevices">
-        <p>Last step</p>
-        <h3>Select at least one device from the list</h3>
-      </div>
-      <div id="resutls" v-else-if="getLoading" key="loading">
+      <div class="results" v-if="getLoading" key="loading">
         <p>Loading</p>
         <h3>Fetching your sitemap</h3>
       </div>
-      <div id="resutls" v-else-if="getSitemap.length >= 1 && getSelectedDevices.length >= 1" key="result">
+      <div class="results" v-else-if="getSitemap.length < 1" key="noSitemap">
+        <p>First step</p>
+        <h3>Add the url to your sitemap</h3>
+      </div>
+      <div class="results" v-else-if="getPath == ''">
+        <p>Next step</p>
+        <h3>Select the path of where you want the screenshots to be saved</h3>
+      </div>
+      <div class="results" v-else-if="getSelectedDevices.length < 1" key="noDevices">
+        <p>Last step</p>
+        <h3>Select at least one device from the list</h3>
+      </div>
+      <div class="results" v-else-if="getSitemap.length >= 1 && getSelectedDevices.length >= 1" key="result">
         <p>Going to generate</p>
-        <h3>📱 {{getSelectedDevices.length}} <span> devices</span> x 📃 {{getSitemap.length}} <span>pages</span></h3>
+        <h3>📱 {{getSelectedDevices.length}} <span> devices</span> x 📃 {{getSitemapLength}} <span>pages</span></h3>
         <p>This will result in</p>
         <h3>🖼 {{calcScreenshots}} <span>screenshots</span> (~{{getTotalMB}}MB)</h3>
       </div>
     </transition>
-    <div class=" description">Looking to add a custom Chrome path, add custom CSS, decrease screenshot quality or limit the amount of screeshots. <button @click="toggleAdvanced" class="btn-none">Take a look at the advacned settings</button>. </div>
+    <div class=" description">Looking to add a custom Chrome path, add custom CSS, decrease screenshot quality or limit the amount of screenshots. <button @click="toggleAdvanced" class="btn-none">Take a look at the advanced settings</button>. </div>
   </div>
 
 </template>
@@ -37,7 +37,7 @@ export default {
     toggleAdvanced() {
       this.$store.commit("SET_STATE", {
         key: "advanced",
-        value: (this.getAdvanced = !this.getAdvanced),
+        value: !this.getAdvanced,
       });
     },
   },
@@ -50,13 +50,8 @@ export default {
     // getSelectedDevices() {
     //   return this.$store.getters["getSelectedDevices"];
     // },
-    getAdvanced: {
-      get() {
-        return this.$store.getters.getState("advanced");
-      },
-      set(val) {
-        return val;
-      },
+    getAdvanced() {
+      return this.$store.getters.getState("advanced");
     },
     getLoading() {
       return this.$store.getters["getLoading"];
@@ -86,7 +81,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 @import "@/assets/scss/_variables.scss";
-#resutls {
+.results {
   width: 100%;
   background-color: $brand-three;
   padding: $base-margin;

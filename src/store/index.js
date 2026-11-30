@@ -1,17 +1,6 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import { createStore } from 'vuex'
 
-Vue.use(Vuex)
-
-export default new Vuex.Store({
-  // state: {
-  // },
-  // mutations: {
-  // },
-  // actions: {
-  // },
-  // modules: {
-  // }
+export default createStore({
   state: {
     selectedDevices: [],
     //------------------------------------------------------//
@@ -107,7 +96,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "laptop"
       },
       {
@@ -117,7 +106,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 2,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "laptop"
       },
       {
@@ -127,7 +116,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "laptop"
       }
     ],
@@ -142,7 +131,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "desktop"
       },
       {
@@ -152,7 +141,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "desktop",
       },
       {
@@ -162,7 +151,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "desktop"
       }
     ],
@@ -177,7 +166,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "desktop"
       },
       {
@@ -187,7 +176,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "desktop"
       },
       {
@@ -197,7 +186,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "laptop",
       },
       {
@@ -207,7 +196,7 @@ export default new Vuex.Store({
         deviceScaleFactor: 1,
         userAgent: "",
         touch: false,
-        mobile: true,
+        mobile: false,
         type: "laptop"
       },
       // {
@@ -217,7 +206,7 @@ export default new Vuex.Store({
       //   deviceScaleFactor: 2,
       //   userAgent: "",
       //   touch: false,
-      //   mobile: true,
+      //   mobile: false,
       //   type: "laptop"
       // },
       // {
@@ -227,7 +216,7 @@ export default new Vuex.Store({
       //   deviceScaleFactor: 1,
       //   userAgent: "",
       //   touch: false,
-      //   mobile: true,
+      //   mobile: false,
       //   type: "laptop"
       // }
     ],
@@ -307,7 +296,8 @@ export default new Vuex.Store({
     loading: false,
     path: '',
     pathChrome: '',
-    customCSS: 'main { min-height: 1000px !important; }',
+    customCSS: '',
+    run: null,
     generating: false,
     amount: 100,
     quality: 60,
@@ -352,15 +342,35 @@ export default new Vuex.Store({
     RESET_SELECTED_DEVICES(state) {
       state.selectedDevices = [];
     },
-    ADD_SELECTED_DEVICES(state, payload) {
-      state.selectedDevices = [...state.selectedDevices, payload];
+    ADD_SELECTED_DEVICES(state, device) {
+      if (!state.selectedDevices.some(item => item.deviceName === device.deviceName)) {
+        state.selectedDevices.push({ ...device });
+      }
     },
-    REMOVE_SELECTED_DEVICES(state, payload) {
-      // const index = state.selectedDevices.indexOf(payload);
-      const index = state.selectedDevices.findIndex(
-        x => x.deviceName == payload.deviceName,
-      );
-      state.selectedDevices.splice(index, 1);
+    ADD_CUSTOM_SIZE(state) {
+      let number = 1;
+      while (state.selectedDevices.some(item => item.deviceName === `Custom ${number}`)) {
+        number++;
+      }
+      state.selectedDevices.push({
+        deviceName: `Custom ${number}`,
+        width: 1440,
+        height: 900,
+        deviceScaleFactor: 1,
+        touch: false,
+        mobile: false,
+        userAgent: "",
+        type: "desktop",
+      });
+    },
+    SET_RUN_SIZE(state, { deviceName, dimension, value }) {
+      const device = state.selectedDevices.find(item => item.deviceName === deviceName);
+      if (device && (dimension === "width" || dimension === "height")) {
+        device[dimension] = value;
+      }
+    },
+    REMOVE_SELECTED_DEVICES(state, device) {
+      state.selectedDevices = state.selectedDevices.filter(item => item.deviceName !== device.deviceName);
     },
     SET_URL(state, payload) {
       state.url = payload;
@@ -388,6 +398,11 @@ export default new Vuex.Store({
     getTypeDevices: state => type => {
       return state[type];
     },
+    getRunSizesValid: state => {
+      return state.selectedDevices.every(({ width, height }) =>
+        [width, height].every(value => Number.isInteger(value) && value >= 1 && value <= 8192)
+      );
+    },
     getSelectedDevices: state => {
       return state.selectedDevices;
     },
@@ -395,21 +410,16 @@ export default new Vuex.Store({
       return state.sitemap;
     },
     getLimitSitemap: (state, getters) => {
-      // const array = [...state.sitemap];
-      const array = state.sitemap;
-      // function shuffleArray(array) {
-      // 🃏 Shuffle 🔗 URLs
+      const array = [...state.sitemap];
+      // Shuffle a copy so the complete sitemap keeps its original order.
       for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [array[i], array[j]] = [array[j], array[i]];
       }
-      // }
-      // ❌ Remove 🔗 URLs 
       return array.slice(0, getters.getSitemapLength);
     },
     getSitemapLength: state => {
-      // return state.sitemap.length;
-      return Math.round((state.sitemap.length / 100) * state.amount);
+      return state.sitemap.length ? Math.max(1, Math.round(state.sitemap.length * state.amount / 100)) : 0;
     },
     getURL: state => {
       return state.url;

@@ -1,5 +1,6 @@
 <template>
   <div id="component-Devices">
+    <RunSizes />
     <h2>Phones</h2>
     <DeviceTypes :type="getTypeDevices('phones')" />
 
@@ -18,12 +19,14 @@
 </template>
 
 <script>
-import DeviceTypes from "@/components/Devices/DeviceTypes";
+import DeviceTypes from "./DeviceTypes.vue";
+import RunSizes from "./RunSizes.vue";
 
 export default {
   name: "Devices",
   components: {
     DeviceTypes,
+    RunSizes,
   },
   computed: {
     getTypeDevices() {
@@ -36,7 +39,7 @@ export default {
 <style lang="scss">
 @import "@/assets/scss/_variables.scss";
 #component-Devices {
-  h2 {
+  > h2 {
     color: $brand-three;
     padding-left: $base-margin;
     margin: 0;

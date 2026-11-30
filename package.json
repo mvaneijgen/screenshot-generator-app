@@ -1,70 +1,63 @@
 {
   "name": "screenshots-generator",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "private": true,
-  "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "electron:build": "vue-cli-service electron:build",
-    "electron:serve": "vue-cli-service electron:serve",
-    "postinstall": "electron-builder install-app-deps",
-    "postuninstall": "electron-builder install-app-deps",
-    "electron:generate-icons": "electron-icon-builder --input=./public/icon.png --output=build --flatten"
+  "description": "Capture the pages in a sitemap at selected screen sizes.",
+  "author": "Mitchel van Eijgen",
+  "repository": "github:mvaneijgen/screenshot-generator-app",
+  "main": "src/background.cjs",
+  "engines": {
+    "node": ">=24.12.0"
   },
-  "main": "background.js",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1",
+    "serve": "npm run dev",
+    "electron:serve": "npm run dev",
+    "build": "nuxt generate",
+    "start": "electron .",
+    "electron:build": "npm run build && electron-builder",
+    "test": "node --test"
+  },
   "dependencies": {
-    "core-js": "^3.6.5",
-    "electron-updater": "^4.3.5",
-    "node-sass": "^5.0.0",
-    "puppeteer-core": "^5.5.0",
-    "sass-loader": "^10.1.1",
-    "sitemapper": "^3.2.2",
-    "vue": "^2.6.11",
-    "vue-router": "^3.2.0",
-    "vuex": "^3.4.0"
+    "electron-updater": "^6.8.11",
+    "puppeteer-core": "^25.19.0",
+    "saxes": "^6.0.0"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "~4.5.0",
-    "@vue/cli-plugin-eslint": "~4.5.0",
-    "@vue/cli-plugin-router": "~4.5.0",
-    "@vue/cli-plugin-vuex": "~4.5.0",
-    "@vue/cli-service": "~4.5.0",
-    "babel-eslint": "^10.1.0",
-    "electron": "^9.0.0",
-    "electron-builder": "^23.0.2",
-    "electron-devtools-installer": "^3.1.0",
-    "electron-icon-builder": "^2.0.1",
-    "eslint": "^6.7.2",
-    "eslint-plugin-vue": "^6.2.2",
-    "vue-cli-plugin-electron-builder": "~2.0.0-rc.5",
-    "vue-template-compiler": "^2.6.11"
+    "@fontsource/source-sans-pro": "^5.2.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "nuxt": "^4.7.1",
+    "sass": "^1.90.0",
+    "vue": "^3.5.0",
+    "vuex": "^4.1.0"
   },
-  "overrides": {
-    "vue-cli-plugin-electron-builder": {
-      "electron-builder": "^23.0.3"
-    }
-  },
-  "resolutions": {
-    "vue-cli-plugin-electron-builder/electron-builder": "^23.0.3"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
+  "build": {
+    "appId": "com.electron.screenshots-generator",
+    "productName": "screenshots-generator",
+    "directories": {
+      "output": "dist_electron"
     },
-    "extends": [
-      "plugin:vue/essential",
-      "eslint:recommended"
+    "files": [
+      ".output/public/**/*",
+      "src/background.cjs",
+      "src/preload.cjs",
+      "src/plugins/*.cjs",
+      "package.json"
     ],
-    "parserOptions": {
-      "parser": "babel-eslint"
+    "mac": {
+      "icon": "build/icons/icon.icns",
+      "category": "public.app-category.developer-tools"
     },
-    "rules": {}
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not dead"
-  ]
+    "win": {
+      "icon": "build/icons/icon.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mvaneijgen",
+        "repo": "screenshot-generator-app"
+      }
+    ]
+  }
 }

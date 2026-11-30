@@ -2,45 +2,21 @@
   <div class="content">
     <div class="input">
       <label for="folderPath">Save destination</label>
-      <input id="folderPath" ref="input" @focus="getFileStorage" placeholder="Add save location" :value="getPath">
-      <div class=" description">Select the path of where you want to store the screenshots. <button class="btn-none" @click="openDialog">Open location dialog</button>.
+      <input id="folderPath" :value="$store.state.path" placeholder="Choose an output folder"
+        @input="$store.commit('SET_PATH', $event.target.value)">
+      <div class="description">
+        Enter a folder path or <button type="button" class="btn-none" @click="choose">browse folders</button>.
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-const { dialog } = require("electron").remote;
-
 export default {
-  data() {
-    return {
-      hasPath: false,
-      path: "",
-    };
-  },
-  computed: {
-    ...mapGetters({ getPath: "getPath" }),
-  },
   methods: {
-    getFileStorage() {
-      if (!this.hasPath) {
-        this.openDialog();
-      }
-    },
-    openDialog() {
-      this.hasPath = true; // Prevent dialog from opening again
-
-      dialog
-        .showOpenDialog({
-          properties: ["openDirectory"],
-        })
-        .then((result) => {
-          const folder = result.filePaths[0];
-          this.$refs.input.value = folder;
-          this.$store.dispatch("SET_PATH", folder);
-        });
+    async choose() {
+      const directory = await window.screenshotApp.chooseDirectory();
+      if (directory) this.$store.commit("SET_PATH", directory);
     },
   },
 };

@@ -8,10 +8,10 @@
 </template>
 
 <script>
-import ChromePath from "@/components/Start/Advanced/ChromePath";
-import CustomCSS from "@/components/Start/Advanced/CustomCSS";
-import Quality from "@/components/Start/Advanced/Quality";
-import LimitAmount from "@/components/Start/Advanced/LimitAmount";
+import ChromePath from "@/components/Start/Advanced/ChromePath.vue";
+import CustomCSS from "@/components/Start/Advanced/CustomCSS.vue";
+import Quality from "@/components/Start/Advanced/Quality.vue";
+import LimitAmount from "@/components/Start/Advanced/LimitAmount.vue";
 
 export default {
   components: {

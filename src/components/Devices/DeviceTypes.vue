@@ -1,11 +1,11 @@
 <template>
   <ul id="device-list">
-    <DeviceSingle v-for="(item, index) in type" :key="index" :item="item" />
+    <DeviceSingle v-for="item in type" :key="item.deviceName" :item="item" />
   </ul>
 </template>
 
 <script>
-import DeviceSingle from "@/components/Devices/DeviceSingle";
+import DeviceSingle from "./DeviceSingle.vue";
 
 export default {
   props: ["type"],

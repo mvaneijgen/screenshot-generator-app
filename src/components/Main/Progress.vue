@@ -1,80 +1,30 @@
 <template>
-  <div class="progress">
-    <transition name="custom" mode="out-in" appear>
-      <div class="inner" v-if="!done" key="generating">
-        <h1>Taking screenshots...</h1>
-        <div class="counter">{{count}}/{{getSitemapLength * getSelectedDevices.length}} pages</div>
-        <h3>{{device}}</h3>
-        <transition-group name="custom" tag="ul">
-          <li v-for="(item) in log" :key="item.id">{{item.url}}</li>
-        </transition-group>
+  <div class="progress" aria-live="polite">
+    <transition name="custom" mode="out-in">
+      <div v-if="!run.done" class="inner" key="generating">
+        <h1>Taking screenshots…</h1>
+        <div class="counter">{{ run.count }}/{{ run.total }}</div>
+        <h3>{{ run.device }}</h3>
+        <ul><li v-for="(url, index) in run.recent" :key="index">{{ url }}</li></ul>
       </div>
-      <div class="inner" v-if="done" key="done">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 20">
-          <path d="M23.4383932,4.94689378 L20.6463932,2.14689378 C20.552589,2.05285208 20.4252205,2 20.2923932,2 C20.159566,2 20.0321975,2.05285208 19.9383932,2.14689378 L8.14639323,13.9468938 C8.05258896,14.0409355 7.92522049,14.0937876 7.79239323,14.0937876 C7.65956597,14.0937876 7.53219749,14.0409355 7.43839323,13.9468938 L4.64639323,11.1468938 C4.55258896,11.0528521 4.42522049,11 4.29239323,11 C4.15956597,11 4.03219749,11.0528521 3.93839323,11.1468938 L1.14639323,13.9468938 C0.951202258,14.1421437 0.951202258,14.4586439 1.14639323,14.6538938 L7.43839323,20.9468938 C7.53219749,21.0409355 7.65956597,21.0937876 7.79239323,21.0937876 C7.92522049,21.0937876 8.05258896,21.0409355 8.14639323,20.9468938 L23.4383932,5.64689378 C23.6289647,5.45247203 23.6289647,5.14131554 23.4383932,4.94689378 Z" transform="translate(-1 -2)" />
-        </svg>
-
-        <button @click="disableGenerating">Close</button>
+      <div v-else class="inner" key="done">
+        <h1>{{ run.error ? 'Capture stopped' : 'Capture complete' }}</h1>
+        <p>{{ run.count }} of {{ run.total }} screenshots saved.</p>
+        <p v-if="run.error" class="error" role="alert">{{ run.error }}</p>
+        <button @click="$store.commit('SET_STATE', { key: 'generating', value: false })">Close</button>
       </div>
     </transition>
   </div>
 </template>
 
 <script>
-import { ipcRenderer } from "electron";
-import { mapGetters } from "vuex";
-
 export default {
-  name: "Progress",
-  data() {
-    return {
-      count: 0,
-      device: "",
-      log: [],
-      done: false,
-    };
-  },
   computed: {
-    ...mapGetters({
-      getSitemapLength: "getSitemapLength",
-      getSelectedDevices: "getSelectedDevices",
-    }),
-  },
-  methods: {
-    disableGenerating() {
-      this.done = false;
-      this.$store.commit("SET_STATE", {
-        key: "generating",
-        value: false,
-      });
-    },
-  },
-  mounted() {
-    catcher = setMessage.bind(this);
-    // catcher2 = setMessage.bind(this);
+    run() { return this.$store.state.run; },
   },
 };
-
-//------------------------------------------------------//
-// Logic to get data from ipCRenderer
-//------------------------------------------------------//
-let catcher = 0;
-
-function setMessage(args) {
-  this.count++;
-  this.device = args[0];
-  this.log.unshift({ url: args[1], id: Date.now() });
-  this.done = args[2];
-}
-
-ipcRenderer.on("process", function (event, args) {
-  catcher(args);
-});
-// ipcRenderer.on("process", function (event, args) {
-//   catcher2(args);
-// });
-// END Logic to get data from ipCRenderer  -------------------------------------//
 </script>
+
 <style lang="scss" scoped>
 @import "@/assets/scss/_variables.scss";
 
@@ -100,10 +50,7 @@ ipcRenderer.on("process", function (event, args) {
     position: relative;
   }
 }
-svg {
-  fill: $brand-light;
-  width: 160px;
-}
+ .error { max-width: 90%; max-height: 8em; overflow: auto; overflow-wrap: anywhere; font-size: 16px; }
 h1 {
   font-size: 20px;
 }

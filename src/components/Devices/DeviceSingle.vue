@@ -1,5 +1,12 @@
 <template>
-  <li class="item" @click="addSelected" :data-selected="selected">
+  <li class="item" :data-selected="selected">
+    <button
+      type="button"
+      class="preset-toggle"
+      :aria-label="item.deviceName"
+      :aria-pressed="selected"
+      @click="toggle"
+    ></button>
     <div class="inner">
       <h3>{{item.deviceName}}</h3>
       <ul class=" meta">
@@ -19,12 +26,12 @@
 </template>
 
 <script>
-import IconBase from "@/components/Icons/IconBase";
-import IconPhone from "@/components/Icons/IconPhone";
-import IconPhoneAlt from "@/components/Icons/IconPhoneAlt";
-import IconTablet from "@/components/Icons/IconTablet";
-import IconLaptop from "@/components/Icons/IconLaptop";
-import IconDesktop from "@/components/Icons/IconDesktop";
+import IconBase from "@/components/Icons/IconBase.vue";
+import IconPhone from "@/components/Icons/IconPhone.vue";
+import IconPhoneAlt from "@/components/Icons/IconPhoneAlt.vue";
+import IconTablet from "@/components/Icons/IconTablet.vue";
+import IconLaptop from "@/components/Icons/IconLaptop.vue";
+import IconDesktop from "@/components/Icons/IconDesktop.vue";
 
 export default {
   props: ["item"],
@@ -37,40 +44,22 @@ export default {
     IconLaptop,
     IconDesktop,
   },
-  data() {
-    return {
-      selected: false,
-    };
-  },
   computed: {
-    getTypeDevices() {
-      return this.$store.getters.getTypeDevices;
+    selected() {
+      return this.$store.getters.getSelectedDevices.some(device => device.deviceName === this.item.deviceName);
     },
   },
   methods: {
-    addSelected() {
-      this.selected = !this.selected;
-      if (this.selected) {
-        this.$store.dispatch("ADD_SELECTED_DEVICES", this.item);
-      } else {
-        this.$store.dispatch("REMOVE_SELECTED_DEVICES", this.item);
-      }
+    toggle() {
+      this.$store.commit(this.selected ? "REMOVE_SELECTED_DEVICES" : "ADD_SELECTED_DEVICES", this.item);
     },
-  },
-  mounted() {
-    const index = this.$store.getters["getSelectedDevices"].findIndex(
-      (x) => x.deviceName == this.item.deviceName,
-    );
-
-    if (index > -1) {
-      this.selected = true;
-    }
   },
 };
 </script>
 <style lang="scss" scoped>
 @import "@/assets/scss/_variables.scss";
 .item {
+  position: relative;
   color: $brand-three;
   background-color: $brand-dark;
   box-shadow: 0 0 40px 0 rgba(#000, 0.2);
@@ -102,11 +91,22 @@ export default {
       }
     }
   }
+  &:focus-within {
+    outline: 2px solid $brand-two;
+  }
   &:hover {
     transform: scale(1.05);
   }
 }
 
+.preset-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  border: 0;
+  transform: none;
+}
 ul {
   list-style: none;
   padding: 0;

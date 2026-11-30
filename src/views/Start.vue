@@ -17,12 +17,12 @@
 </template>
 
 <script>
-import Sidebar from "@/components/Start/Sidebar";
-import AdvancedSidebar from "@/components/Start/Advanced/Sidebar";
-import Devices from "@/components/Devices/Devices";
-import Progress from "@/components/Main/Progress";
+import Sidebar from "@/components/Start/Sidebar.vue";
+import AdvancedSidebar from "@/components/Start/Advanced/Sidebar.vue";
+import Devices from "@/components/Devices/Devices.vue";
+import Progress from "@/components/Main/Progress.vue";
 
-const homedir = require("os").homedir();
+
 
 export default {
   name: "Start",
@@ -50,45 +50,16 @@ export default {
       },
     },
   },
-  mounted() {
-    if (process.env.NODE_ENV === "development") {
-      this.$store.commit(
-        "SET_URL",
-        "https://decodedbags.com/sitemap_pages_1.xml",
-      );
-      this.$store.commit("SET_SITEMAP", [
-        "https://decodedbags.com/pages/about",
-      ]);
-      this.$store.commit("SET_CUSTOM_CSS", ["* {background: yellow; }"]);
-    }
-    //------------------------------------------------------//
-    // ⌘ macOS
-    //------------------------------------------------------//
-    if (process.platform === "darwin") {
-      this.$store.commit(
-        "SET_PATH_CHROME",
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-      );
-      this.$store.dispatch("SET_PATH", `${homedir}/Downloads/`);
-    }
-    // END ⌘ macOS -------------------------------------//
-    //------------------------------------------------------//
-    // 🖼️ Windows
-    //------------------------------------------------------//
-    if (process.platform === "win32") {
-      this.$store.commit(
-        "SET_PATH_CHROME",
-        "%ProgramFiles(x86)%GoogleChromeApplicationchrome.exe",
-      );
-      this.$store.dispatch("SET_PATH", `${homedir}/Downloads/`);
-    }
-    // END 🖼️ Windows -------------------------------------//
+  async mounted() {
+    const { directory, chromePath } = await window.screenshotApp.defaults();
+    this.$store.commit("SET_PATH", directory);
+    this.$store.commit("SET_PATH_CHROME", chromePath);
   },
 };
 </script>
 
 <style lang="scss">
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;900&display=swap");
+
 @import "@/assets/scss/_variables.scss";
 * {
   box-sizing: border-box;
@@ -361,13 +332,13 @@ section {
   }
 }
 
-.custom-leave,
+.custom-leave-from,
 .custom-leave-to {
   // opacity: 0;
   transform: scale(0);
 }
 /* Item NOT in view starts in this postion */
-.custom-enter {
+.custom-enter-from {
   // opacity: 0;
   transform: scale(0);
 }
@@ -385,13 +356,13 @@ section {
   // transition-delay: 300ms;
 }
 
-.slide-leave,
+.slide-leave-from,
 .slide-leave-to {
   // opacity: 0;
   transform: translateX(-100%);
 }
 /* Item NOT in view starts in this postion */
-.slide-enter {
+.slide-enter-from {
   // opacity: 0;
   transform: translateX(-100%);
 }

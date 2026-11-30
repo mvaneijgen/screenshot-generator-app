@@ -14,16 +14,16 @@
       <Generate />
     </fieldset>
     <div class="tabs">
-      <button @click="toggleAdvanced" :class="{active: getState}">Advanced</button>
+      <button @click="toggleAdvanced" :disabled="getGenerating" :class="{active: getState}">Advanced</button>
     </div>
   </aside>
 </template>
 
 <script>
-import Sitemap from "@/components/Start/Sitemap";
-import Generate from "@/components/Start/Generate";
-import FileStorage from "@/components/Start/FileStorage";
-import SidebarResult from "@/components/Start/SidebarResult";
+import Sitemap from "@/components/Start/Sitemap.vue";
+import Generate from "@/components/Start/Generate.vue";
+import FileStorage from "@/components/Start/FileStorage.vue";
+import SidebarResult from "@/components/Start/SidebarResult.vue";
 
 export default {
   components: {
@@ -41,20 +41,15 @@ export default {
     getGenerating() {
       return this.$store.getters.getState("generating");
     },
-    getState: {
-      get() {
-        return this.$store.getters.getState(this.key);
-      },
-      set(val) {
-        return val;
-      },
+    getState() {
+      return this.$store.getters.getState(this.key);
     },
   },
   methods: {
     toggleAdvanced() {
       this.$store.commit("SET_STATE", {
         key: this.key,
-        value: (this.getState = !this.getState),
+        value: !this.getState,
       });
     },
   },
@@ -64,7 +59,7 @@ export default {
 @import "@/assets/scss/_variables.scss";
 aside {
   position: relative;
-  -webkit-app-region: drag;
+
 }
 .tabs {
   position: absolute;
@@ -97,6 +92,7 @@ aside {
   }
 }
 #logo {
+  -webkit-app-region: drag;
   margin-bottom: 40px;
   span {
     font-size: 60px;
