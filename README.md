@@ -50,6 +50,18 @@ SCREENSHOT_TEST_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Ch
 
 Device icons by [Streamline Icons](https://streamlineicons.com).
 
+## Releases
+
+Push app or build changes to `master` to publish a [GitHub Release](https://github.com/mvaneijgen/screenshot-generator-app/releases/latest). GitHub Actions tests the app, builds the universal Mac installer and Windows x64 installer, then publishes them together with update files and SHA-256 checksums. The workflow uses the package version if it is newer than the latest release tag. Otherwise it increments the patch version. You can also run the release workflow manually from the Actions tab.
+
+To keep the latest Mac installer in a synced folder, run this once on your Mac:
+
+```sh
+bash scripts/install-mac-release-sync.sh "/absolute/path/to/your/Proton Drive/apps folder"
+```
+
+The login agent checks GitHub at login and every 15 minutes while you are logged in. It verifies the download before replacing `Screenshot Generator.dmg` in the selected folder. Sync activity is logged to `~/Library/Logs/com.electron.screenshots-generator.release-sync.log`.
+
 ## Authors
 | [mvaneijgen](https://github.com/mvaneijgen) | 
 | :---: |

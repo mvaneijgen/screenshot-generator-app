@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'build/**'
+      - 'nuxt.config.ts'
+      - 'package*.json'
+      - '.nvmrc'
+      - '.github/scripts/*release-version.sh'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.select.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash .github/scripts/test-release-version.sh
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(bash .github/scripts/release-version.sh)
+          if [[ -n $version && $(gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null || true) != false ]]; then
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: version
+    if: needs.version.outputs.version != ''
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+      - run: npm test
+      - run: npm run build
+      - if: runner.os == 'macOS'
+        run: npx --no-install electron-builder --mac dmg zip --universal --publish never -c.mac.identity=-
+      - if: runner.os == 'Windows'
+        run: npx --no-install electron-builder --win nsis --x64 --publish never '-c.nsis.artifactName=${productName}-Setup-${version}.${ext}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
+          path: |
+            dist_electron/*.dmg
+            dist_electron/*.zip
+            dist_electron/*.exe
+            dist_electron/*.blockmap
+            dist_electron/latest*.yml
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: installers
+      - name: Publish completed installers
+        run: |
+          # A rerun of a failed job can retain an earlier version calculation.
+          [[ $(bash .github/scripts/release-version.sh) == "$VERSION" ]] || exit 0
+          tag="v$VERSION"
+          cd installers
+          base="screenshots-generator-$VERSION-universal"
+          windows="screenshots-generator-Setup-$VERSION.exe"
+          sha256sum "$base.dmg"{,.blockmap} "$base-mac.zip"{,.blockmap} \
+            "$windows"{,.blockmap} latest-mac.yml latest.yml > SHA256SUMS.txt
+
+          if ! git rev-parse --verify --quiet "refs/tags/$tag" > /dev/null; then
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          fi
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            [[ $draft == true ]] || exit 0
+          else
+            gh release create "$tag" --draft --verify-tag --title "Screenshot Generator $VERSION" --generate-notes
+          fi
+          gh release upload "$tag" --clobber ./*
+          gh release edit "$tag" --draft=false --latest
