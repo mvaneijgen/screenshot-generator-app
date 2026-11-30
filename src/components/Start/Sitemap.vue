@@ -42,10 +42,11 @@ export default {
         if (!/^https?:\/\//i.test(url) || !URL.canParse(url)) {
           throw new Error('Enter a full HTTP or HTTPS sitemap URL.');
         }
-        const pages = await window.screenshotApp.loadSitemap(url);
+        const result = await window.screenshotApp.loadSitemap(url);
         if (revision !== this.revision) return;
-        this.$store.commit('SET_SITEMAP', pages);
-        this.status = `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} found.`;
+        this.$store.commit('SET_SITEMAP', result);
+        const count = result.urls.length;
+        this.status = `${count} ${count === 1 ? 'page' : 'pages'} found.`;
       } catch (error) {
         if (revision !== this.revision) return;
         this.error = error.message.replace(/^Error invoking remote method 'load-sitemap': (Error: )?/, '');

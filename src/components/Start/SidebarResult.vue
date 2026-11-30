@@ -24,7 +24,10 @@
         <h3>🖼 {{calcScreenshots}} <span>screenshots</span> (~{{getTotalMB}}MB)</h3>
       </div>
     </transition>
-    <div class=" description">Looking to add a custom Chrome path, add custom CSS, decrease screenshot quality or limit the amount of screenshots. <button @click="toggleAdvanced" class="btn-none">Take a look at the advanced settings</button>. </div>
+    <div class="description">
+      <span v-if="getSitemapLength < getSitemap.length">Using {{ getSitemapLength }} of {{ getSitemap.length }} sitemap pages. </span>
+      <button type="button" class="btn-none" @click="toggleAdvanced">Adjust page limits and capture settings</button>.
+    </div>
   </div>
 
 </template>

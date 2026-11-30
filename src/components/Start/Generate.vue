@@ -16,7 +16,7 @@ export default {
       if (!this.ready) return;
       const { state, getters, commit } = this.$store;
       const options = {
-        urls: Number(state.amount) === 100 ? state.sitemap : getters.getLimitSitemap,
+        urls: getters.getLimitSitemap,
         devices: getters.getSelectedDevices,
         directory: state.path.trim(),
         chromePath: state.pathChrome.trim(),

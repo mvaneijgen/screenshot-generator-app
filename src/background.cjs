@@ -2,7 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, net, protocol } = require('electron
 const { existsSync } = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { loadSitemap } = require('./plugins/sitemap.cjs')
+const { loadSitemapWithTypes } = require('./plugins/sitemap.cjs')
 const { generateScreenshots } = require('./plugins/puppeteer.cjs')
 
 const developmentURL = !app.isPackaged && process.env.NUXT_DESKTOP_URL
@@ -60,7 +60,7 @@ app.whenReady().then(() => {
     })
     return result.canceled ? null : result.filePaths[0]
   })
-  handle('load-sitemap', (_event, url) => loadSitemap(url))
+  handle('load-sitemap', (_event, url) => loadSitemapWithTypes(url))
   handle('generate', async ({ sender }, options) => {
     if (running) throw new Error('A capture is already running.')
     if (!options || !path.isAbsolute(options.directory || '') || !path.isAbsolute(options.chromePath || '')) {

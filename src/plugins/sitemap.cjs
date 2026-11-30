@@ -74,10 +74,21 @@ function parseSitemap(source, base) {
   return { index, locations };
 }
 
-async function loadSitemap(input) {
+function sitemapPostType(url) {
+  const filename = new URL(url).pathname.split('/').pop().toLowerCase();
+  const core = /^wp-sitemap-posts-([a-z0-9_-]+)-\d+\.xml(?:\.gz)?$/.exec(filename);
+  if (core) return core[1];
+  const yoast = /^([a-z][a-z0-9_-]*)-sitemap\d*\.xml(?:\.gz)?$/.exec(filename);
+  // Yoast names author and taxonomy maps the same way as custom post types.
+  if (!yoast || /^(?:wp|sitemaps?(?:[-_]?(?:index|\d+))?|index|author|category|post_tag)$/.test(yoast[1])) return null;
+  return yoast[1];
+}
+
+async function loadSitemapWithTypes(input) {
   const pending = [httpURL(input)];
   const visited = new Set();
   const pages = new Set();
+  const typesByUrl = {};
   while (pending.length) {
     const url = pending.pop();
     if (visited.has(url)) continue;
@@ -89,14 +100,22 @@ async function loadSitemap(input) {
       if (index) {
         for (let i = locations.length - 1; i >= 0; i--) pending.push(locations[i]);
       } else {
-        for (const page of locations) pages.add(page);
+        const type = sitemapPostType(response.url) || sitemapPostType(url);
+        for (const page of locations) {
+          pages.add(page);
+          if (type && (type === 'page' || !typesByUrl[page])) typesByUrl[page] = type;
+        }
       }
     } catch (error) {
       throw new Error(`Could not read ${url}. ${error.message}`, { cause: error });
     }
   }
   if (!pages.size) throw new Error('This sitemap contains no page URLs.');
-  return [...pages];
+  return { urls: [...pages], typesByUrl };
 }
 
-module.exports = { loadSitemap };
+async function loadSitemap(input) {
+  return (await loadSitemapWithTypes(input)).urls;
+}
+
+module.exports = { loadSitemap, loadSitemapWithTypes };

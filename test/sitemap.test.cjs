@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { test } = require('node:test');
 const { gzipSync } = require('node:zlib');
-const { loadSitemap } = require('../src/plugins/sitemap.cjs');
+const { loadSitemap, loadSitemapWithTypes } = require('../src/plugins/sitemap.cjs');
 
 test('loads URL sets, nested indexes and text sitemaps independent of CMS', async t => {
   const requests = [];
@@ -64,4 +64,46 @@ test('loads URL sets, nested indexes and text sitemaps independent of CMS', asyn
   await assert.rejects(loadSitemap(base + '/html'), /Expected a sitemap/);
   await assert.rejects(loadSitemap(base + '/empty.xml'), /no page URLs/);
   await assert.rejects(loadSitemap(base + '/invalid-protocol.xml'), /HTTP or HTTPS/);
+});
+
+test('keeps post types across paginated sitemaps and prefers ordinary pages on overlap', async t => {
+  const maps = {
+    'member-sitemap2.xml': ['members/two', 'about'],
+    'page-sitemap.xml': ['about', 'home'],
+    'wp-sitemap-posts-post-2.xml': ['news/hello', 'home'],
+    'wp-sitemap-posts-job-listing-1.xml': ['jobs/designer'],
+    'sitemap-1.xml': ['help', 'members/two'],
+    'wp-sitemap-taxonomies-category-1.xml': ['topics/design'],
+    'index-sitemap.xml': ['contact'],
+  };
+  const server = http.createServer((request, response) => {
+    const filename = new URL(request.url, 'http://localhost').pathname.slice(1);
+    if (filename === 'sitemap.xml') {
+      response.end('<sitemapindex>' + Object.keys(maps).map(name =>
+        `<sitemap><loc>${name}</loc></sitemap>`).join('') + '</sitemapindex>');
+    } else if (Object.hasOwn(maps, filename)) {
+      response.end('<urlset>' + maps[filename].map(slug =>
+        `<url><loc>https://example.com/${slug}</loc></url>`).join('') + '</urlset>');
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const result = await loadSitemapWithTypes(base + '/sitemap.xml');
+  assert.deepEqual(result.urls, [
+    'members/two', 'about', 'home', 'news/hello', 'jobs/designer', 'help', 'topics/design', 'contact',
+  ].map(slug => 'https://example.com/' + slug));
+  assert.deepEqual(result.typesByUrl, {
+    'https://example.com/members/two': 'member',
+    'https://example.com/about': 'page',
+    'https://example.com/home': 'page',
+    'https://example.com/news/hello': 'post',
+    'https://example.com/jobs/designer': 'job-listing',
+  });
+  assert.deepEqual((await loadSitemapWithTypes(base + '/member-sitemap2.xml?view=xml')).typesByUrl, {
+    'https://example.com/members/two': 'member',
+    'https://example.com/about': 'member',
+  });
 });

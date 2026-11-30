@@ -1,4 +1,5 @@
 import { createStore } from 'vuex'
+import { groupPages, selectPages } from './page-selection.js'
 
 export default createStore({
   state: {
@@ -293,6 +294,8 @@ export default createStore({
     ],
     url: "",
     sitemap: [],
+    typesByUrl: {},
+    pagesPerType: 1,
     loading: false,
     path: '',
     pathChrome: '',
@@ -376,7 +379,8 @@ export default createStore({
       state.url = payload;
     },
     SET_SITEMAP(state, payload) {
-      state.sitemap = payload;
+      state.sitemap = Array.isArray(payload) ? payload : payload.urls;
+      state.typesByUrl = payload.typesByUrl ?? {};
     },
     SET_LOADING(state, payload) {
       state.loading = payload;
@@ -409,18 +413,10 @@ export default createStore({
     getSitemap: state => {
       return state.sitemap;
     },
-    getLimitSitemap: (state, getters) => {
-      const array = [...state.sitemap];
-      // Shuffle a copy so the complete sitemap keeps its original order.
-      for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-      }
-      return array.slice(0, getters.getSitemapLength);
-    },
-    getSitemapLength: state => {
-      return state.sitemap.length ? Math.max(1, Math.round(state.sitemap.length * state.amount / 100)) : 0;
-    },
+    getPageGroups: state => groupPages(state.sitemap, state.typesByUrl),
+    getLimitSitemap: (state, getters) =>
+      selectPages(state.sitemap, getters.getPageGroups, state.pagesPerType, state.amount),
+    getSitemapLength: (_state, getters) => getters.getLimitSitemap.length,
     getURL: state => {
       return state.url;
     },

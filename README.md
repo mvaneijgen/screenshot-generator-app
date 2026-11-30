@@ -8,7 +8,9 @@ Capture every page in a sitemap as a full-page JPEG at one or more screen sizes.
 
 1. Open the app and enter a sitemap URL. The app reads XML URL sets, nested sitemap indexes, gzip files and plain-text URL lists. The page count appears when loading finishes.
 2. Choose a save destination. Select device presets, then adjust their width and height under **Screen sizes for this run**. Use **Add custom size** for another viewport. Removing and reselecting a preset restores its original dimensions.
-3. Click **Generate**. For a trial run, open **Advanced** and reduce **Limit Amount**.
+3. Click **Generate**. By default the app captures one example per repeated page type at each screen size. Open **Advanced → Pages per type** to choose 1, 2, 3, 5, or **All**. The preview shows how many sitemap pages the run will capture.
+
+The app reads post types from recognizable WordPress sitemap filenames. It keeps ordinary WordPress pages and listing URLs such as `/members/`, then selects the first detail URL in sitemap order for each type. For other sitemaps, it groups similar URL paths, such as `/members/21823/` and `/members/12193/`, and keeps standalone top-level pages. **Capture percentage** reduces that selection further for a quick test. Choose **All** and **100%** to capture the full sitemap.
 
 Each device has its own output folder. Filenames include viewport dimensions and a URL identifier so pages with different query strings stay distinct. Repeating a capture with the same URL, device and dimensions replaces its previous JPEG.
 
